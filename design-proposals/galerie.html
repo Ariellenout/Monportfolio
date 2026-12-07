@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Galerie d'Œuvres — 4 propositions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alan+Sans:wght@300..900&family=Caveat:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --white: #FFFFFF;
+    --surface: #F6F8F8;
+    --elevated: #EFF3F3;
+    --ink: #121715;
+    --ink-muted: #54605C;
+    --ink-subtle: #7A8783;
+    --teal: #438B9D;
+    --teal-light: #6BAAB9;
+    --teal-deep: #2C6575;
+    --emerald: #2F6B5E;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: "Alan Sans", system-ui, sans-serif; color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; border-radius: 4px; }
+
+  /* ---------- Review chrome (not part of the proposals) ---------- */
+  .review-bar {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; justify-content: center;
+    padding: .9rem 1rem; background: rgba(255,255,255,.88); backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(18,23,21,.08);
+  }
+  .review-bar strong { font-family: Caveat, cursive; font-size: 1.5rem; color: var(--teal-deep); margin-right: .75rem; }
+  .review-bar a { text-decoration: none; padding: .45rem 1rem; border-radius: 999px; border: 1px solid rgba(18,23,21,.1); font-size: .9rem; font-weight: 600; }
+  .review-bar a:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .proposal-intro { max-width: 1200px; margin: 0 auto; padding: 5rem 1.5rem 1rem; display: grid; gap: .6rem; }
+  .proposal-intro .letter { font-family: Caveat, cursive; font-size: 2rem; color: var(--teal); }
+  .proposal-intro h2 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); font-weight: 800; letter-spacing: -.03em; }
+  .proposal-intro p { max-width: 62ch; color: var(--ink-muted); line-height: 1.6; }
+  .divider { height: 1px; background: rgba(18,23,21,.08); max-width: 1200px; margin: 5rem auto 0; }
+
+  /* ---------- Shared pieces from the live site ---------- */
+  .section-title { display: flex; align-items: center; gap: 1.25rem; margin-bottom: 3rem; }
+  .section-title .line { width: 6rem; height: 1px; background: rgba(18,23,21,.2); }
+  .section-title .sans { font-size: clamp(2rem, 5vw, 3.75rem); font-weight: 600; letter-spacing: -.03em; color: var(--ink-muted); }
+  .section-title .script { font-family: Caveat, cursive; font-size: clamp(2.5rem, 6vw, 4.5rem); color: var(--teal-deep); }
+
+  .phone {
+    position: relative; aspect-ratio: 9 / 19; border-radius: 2.6rem; padding: 9px;
+    background: var(--ink);
+    box-shadow: 0 40px 80px -30px rgba(18,23,21,.45), inset 0 0 0 1.5px rgba(255,255,255,.08);
+  }
+  .phone .screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 2.1rem; background: var(--ink); }
+  .phone .screen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .phone .screen::after { content: ""; position: absolute; left: 50%; top: 9px; width: 30%; height: 20px; transform: translateX(-50%); background: var(--ink); border-radius: 999px; }
+
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1.5rem; }
+  .links a { font-weight: 600; text-decoration: underline; text-decoration-color: var(--teal); text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .links a:hover { color: var(--teal-deep); }
+  .links .pending { color: var(--ink-subtle); }
+  .tags { margin-top: .6rem; font-size: .9rem; color: var(--ink-subtle); }
+  .desc { color: var(--ink-muted); line-height: 1.65; font-size: 1.05rem; max-width: 42ch; }
+
+  .round-btn { width: 3rem; height: 3rem; border-radius: 999px; border: 1px solid rgba(18,23,21,.12); display: grid; place-items: center; background: var(--white); transition: background .3s, border-color .3s, color .3s; }
+  .round-btn:hover { background: var(--teal); border-color: var(--teal); color: #fff; }
+  .round-btn svg { width: 18px; height: 18px; }
+
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 3rem 1.5rem 4rem; }
+
+  /* =================================================================
+     A — LA VITRINE
+     ================================================================= */
+  #a .stage { position: relative; height: 560px; perspective: 1600px; }
+  #a .stage::before {
+    content: ""; position: absolute; left: 50%; top: 50%; width: 640px; height: 420px;
+    transform: translate(-50%, -50%); border-radius: 50%; filter: blur(60px);
+    background: var(--glow, rgba(67,139,157,.22)); transition: background .9s var(--ease);
+  }
+  #a .phone {
+    position: absolute; left: 50%; top: 50%; width: 240px; margin: 0;
+    transition: transform .9s var(--ease), opacity .9s var(--ease), filter .9s var(--ease);
+    cursor: pointer;
+  }
+  #a .caption { text-align: center; margin-top: 2.5rem; min-height: 230px; }
+  #a .caption .type { font-family: Caveat, cursive; font-size: 1.8rem; color: var(--teal); }
+  #a .caption h3 { font-size: clamp(2.4rem, 6vw, 4.2rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: .2rem 0 1rem; }
+  #a .caption .desc { margin: 0 auto; }
+  #a .caption .links { justify-content: center; }
+  #a .caption > * { transition: opacity .35s, transform .35s var(--ease); }
+  #a .caption.swap > * { opacity: 0; transform: translateY(8px); }
+  #a .controls { display: flex; gap: .75rem; justify-content: center; align-items: center; margin-top: 2rem; }
+  #a .count { font-size: .95rem; color: var(--ink-subtle); min-width: 4rem; text-align: center; }
+
+  /* =================================================================
+     B — LES CHAPITRES
+     ================================================================= */
+  #b .grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 4rem; }
+  #b .chapter { min-height: 78vh; display: flex; flex-direction: column; justify-content: center; padding-left: 2.25rem; position: relative; }
+  #b .chapter .type { font-family: Caveat, cursive; font-size: 1.9rem; color: var(--teal); }
+  #b .chapter h3 { font-size: clamp(2.6rem, 6.5vw, 5.4rem); font-weight: 800; letter-spacing: -.045em; line-height: .95; margin: .3rem 0 1.4rem; transition: color .6s; color: rgba(18,23,21,.18); }
+  #b .chapter.on h3 { color: var(--ink); }
+  #b .chapter .body { opacity: .25; transition: opacity .6s; }
+  #b .chapter.on .body { opacity: 1; }
+  #b .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgba(18,23,21,.08); }
+  #b .rail-fill { position: absolute; left: 0; top: 0; width: 2px; background: var(--teal); height: 0; }
+  #b .chapters { position: relative; }
+  #b .sticky { position: sticky; top: 14vh; height: 72vh; display: flex; align-items: center; justify-content: center; }
+  #b .sticky::before { content: ""; position: absolute; inset: 15% -10%; border-radius: 50%; filter: blur(60px); background: var(--glow, rgba(67,139,157,.2)); transition: background .9s var(--ease); }
+  #b .phone { width: 280px; }
+  #b .phone .screen img { transition: transform .8s var(--ease), opacity .8s var(--ease); }
+  #b .phone .screen img.below { transform: translateY(100%); }
+  #b .phone .screen img.above { transform: translateY(-18%); opacity: .3; }
+
+  /* =================================================================
+     C — LES BANDES
+     ================================================================= */
+  #c .strips { display: flex; gap: .6rem; height: 600px; }
+  #c .strip {
+    position: relative; flex: 1 1 0; min-width: 0; overflow: hidden; border-radius: 1.6rem;
+    background: var(--surface); transition: flex-grow .8s var(--ease), background .6s; text-align: left;
+  }
+  #c .strip.on { flex-grow: 7; background: var(--elevated); cursor: default; }
+  #c .strip .shot { position: absolute; inset: 0; background-size: cover; background-position: top; transition: opacity .6s, transform .8s var(--ease); }
+  #c .strip .shot::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(44,101,117,.92), rgba(44,101,117,.35)); }
+  #c .strip.on .shot { opacity: 0; transform: scale(1.1); }
+  #c .strip .vname {
+    position: absolute; left: 50%; bottom: 1.6rem; transform: translateX(-50%) rotate(180deg);
+    writing-mode: vertical-rl; color: #fff; font-weight: 700; font-size: 1.3rem; letter-spacing: -.01em; white-space: nowrap;
+    transition: opacity .4s;
+  }
+  #c .strip.on .vname { opacity: 0; }
+  #c .open {
+    position: absolute; inset: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 3rem; align-items: center;
+    padding: 2.5rem 3rem; opacity: 0; pointer-events: none; transition: opacity .4s;
+  }
+  #c .strip.on .open { opacity: 1; pointer-events: auto; transition: opacity .6s .35s; }
+  #c .open .type { font-family: Caveat, cursive; font-size: 1.8rem; color: var(--teal); }
+  #c .open h3 { font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: .2rem 0 1.2rem; }
+  #c .open .phone { width: 250px; }
+
+  /* =================================================================
+     D — LA PLANCHE
+     ================================================================= */
+  #d .board {
+    position: relative; border-radius: 2rem; padding: 4rem 3rem 5rem;
+    background-color: var(--surface);
+    background-image: radial-gradient(rgba(67,139,157,.22) 1px, transparent 1px);
+    background-size: 22px 22px;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4.5rem 2.5rem;
+  }
+  #d .pin { position: relative; display: flex; flex-direction: column; align-items: center; transform: translateY(var(--y, 0)) rotate(var(--r, 0deg)); transition: transform .6s var(--ease); }
+  #d .pin:hover, #d .pin:focus-within { transform: translateY(calc(var(--y, 0) - 10px)) rotate(0deg); }
+  #d .pin .phone { width: 100%; max-width: 200px; }
+  #d .pin button { display: block; width: 100%; }
+  #d .note { margin-top: 1.1rem; text-align: center; }
+  #d .note .name { font-family: Caveat, cursive; font-size: 1.9rem; color: var(--teal-deep); line-height: 1; }
+  #d .note .type { font-size: .85rem; color: var(--ink-subtle); margin-top: .25rem; }
+  #d .scribble { position: absolute; top: -2.2rem; right: -1rem; width: 70px; height: 50px; color: var(--teal); }
+  #d .board .headline { align-self: center; }
+  #d .board .headline p { font-family: Caveat, cursive; font-size: 2rem; color: var(--teal-deep); line-height: 1.2; max-width: 22ch; }
+
+  #d dialog {
+    margin: auto; border: 0; border-radius: 2rem; padding: 0; max-width: 820px; width: calc(100% - 2rem);
+    box-shadow: 0 50px 120px -40px rgba(18,23,21,.5);
+  }
+  #d dialog::backdrop { background: rgba(18,23,21,.55); backdrop-filter: blur(6px); }
+  #d dialog[open] { animation: pop .5s var(--ease); }
+  @keyframes pop { from { opacity: 0; transform: translateY(16px) scale(.97); } }
+  #d .dlg { display: grid; grid-template-columns: 260px minmax(0,1fr); gap: 3rem; align-items: center; padding: 3rem; position: relative; }
+  #d .dlg .type { font-family: Caveat, cursive; font-size: 1.8rem; color: var(--teal); }
+  #d .dlg h3 { font-size: 3rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: .2rem 0 1.2rem; }
+  #d .close { position: absolute; top: 1rem; right: 1rem; }
+
+  /* =================================================================
+     E — LE MUSÉE (3D)
+     ================================================================= */
+  .pill-btn { padding: 1rem 1.9rem; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 600; transition: background .3s; }
+  .pill-btn:hover { background: var(--teal-deep); }
+  #e .museum { position: relative; height: min(82vh, 760px); border-radius: 2rem; overflow: hidden; background: var(--surface); }
+  #e .museum:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+  #e canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  #e canvas.dragging { cursor: grabbing; }
+  #e canvas.over-art { cursor: pointer; }
+  #e .enter {
+    position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 1.4rem; padding: 2rem; text-align: center;
+    background: linear-gradient(to top, rgba(246,248,248,.95) 10%, rgba(246,248,248,.25));
+    transition: opacity .9s var(--ease);
+  }
+  #e .enter.gone { opacity: 0; pointer-events: none; }
+  #e .enter .script { font-family: Caveat, cursive; font-size: clamp(2rem, 4vw, 2.8rem); color: var(--teal-deep); line-height: 1.1; max-width: 20ch; }
+  #e .cartel {
+    position: absolute; left: 1.5rem; bottom: 1.5rem; width: min(350px, calc(100% - 3rem));
+    background: #fff; border-radius: 1.1rem; padding: 1.4rem 1.6rem;
+    box-shadow: 0 24px 48px -20px rgba(18,23,21,.28);
+    opacity: 0; transform: translateY(14px); pointer-events: none; transition: opacity .5s, transform .7s var(--ease);
+  }
+  #e .cartel.on { opacity: 1; transform: none; pointer-events: auto; }
+  #e .cartel .type { font-family: Caveat, cursive; font-size: 1.55rem; color: var(--teal); }
+  #e .cartel h3 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: .1rem 0 .7rem; }
+  #e .cartel .desc { font-size: .95rem; }
+  #e .cartel .links { margin-top: 1rem; }
+  #e .hud {
+    position: absolute; right: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; gap: .6rem;
+    padding: .45rem; border-radius: 999px; background: rgba(255,255,255,.88); backdrop-filter: blur(10px);
+    box-shadow: 0 12px 30px -16px rgba(18,23,21,.35);
+  }
+  #e .hud .round-btn { width: 2.6rem; height: 2.6rem; border: 0; background: transparent; }
+  #e .hud .round-btn:hover { background: var(--teal); }
+  #e .dots { display: flex; gap: .45rem; }
+  #e .dots button { width: 9px; height: 9px; border-radius: 999px; background: rgba(18,23,21,.2); transition: width .45s var(--ease), background .3s; }
+  #e .dots button.on { width: 26px; background: var(--teal); }
+  #e .hint {
+    position: absolute; top: 1.25rem; left: 1.5rem; font-size: .85rem; color: var(--ink-muted);
+    background: rgba(255,255,255,.85); padding: .55rem 1rem; border-radius: 999px; backdrop-filter: blur(8px);
+    opacity: 0; transition: opacity .6s;
+  }
+  #e .hint.on { opacity: 1; }
+
+  /* =================================================================
+     F — L'ORBITE (3D)
+     ================================================================= */
+  #f .orbit { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 3rem; align-items: center; }
+  #f .scene { position: relative; height: 660px; border-radius: 2rem; overflow: hidden; background: var(--surface); }
+  #f .scene:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+  #f .glow { position: absolute; left: 50%; top: 52%; width: 70%; height: 70%; transform: translate(-50%, -50%); border-radius: 50%; filter: blur(70px); background: var(--glow, rgba(67,139,157,.25)); transition: background 1s var(--ease); }
+  #f canvas { position: relative; display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+  #f canvas.dragging { cursor: grabbing; }
+  #f canvas.over-card { cursor: pointer; }
+  #f .scene .hint { position: absolute; left: 50%; bottom: 1.25rem; transform: translateX(-50%); font-size: .85rem; color: var(--ink-subtle); white-space: nowrap; }
+  #f .caption .type { font-family: Caveat, cursive; font-size: 1.9rem; color: var(--teal); }
+  #f .caption h3 { font-size: clamp(2.4rem, 4.5vw, 3.6rem); font-weight: 800; letter-spacing: -.045em; line-height: .98; margin: .2rem 0 1.2rem; }
+  #f .caption .body { transition: opacity .35s, transform .45s var(--ease); min-height: 300px; }
+  #f .caption .body.swap { opacity: 0; transform: translateY(10px); }
+  #f .controls { display: flex; align-items: center; gap: .75rem; margin-top: 2rem; }
+  #f .count { font-size: .95rem; color: var(--ink-subtle); min-width: 4rem; text-align: center; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 900px) {
+    #e .museum { height: 78vh; }
+    #e .cartel { left: .75rem; right: .75rem; width: auto; bottom: 4.9rem; padding: 1rem 1.2rem; }
+    #e .cartel .desc, #e .cartel .tags { display: none; }
+    #e .cartel h3 { font-size: 1.5rem; margin-bottom: .2rem; }
+    #e .cartel .links { margin-top: .6rem; }
+    #e .hud { right: auto; left: 50%; transform: translateX(-50%); bottom: 1rem; }
+    #e .hint { display: none; }
+    #f .orbit { grid-template-columns: 1fr; gap: 1.5rem; }
+    #f .scene { height: 520px; }
+    #f .caption .body { min-height: 0; }
+    #a .stage { height: 460px; }
+    #a .phone { width: 200px; }
+    #b .grid { grid-template-columns: 1fr; }
+    #b .sticky { position: sticky; top: 64px; height: 46vh; z-index: 2; background: var(--white); }
+    #b .phone { width: 170px; }
+    #b .chapter { min-height: 60vh; }
+    #c .strips { flex-direction: column; height: auto; }
+    #c .strip { flex: none; height: 72px; transition: height .8s var(--ease); }
+    #c .strip.on { height: 780px; }
+    #c .strip .vname { writing-mode: horizontal-tb; transform: none; left: 1.4rem; bottom: auto; top: 50%; translate: 0 -50%; }
+    #c .open { grid-template-columns: 1fr; justify-items: center; gap: 1.5rem; padding: 2rem 1.5rem; text-align: center; }
+    #c .open .phone { width: 190px; }
+    #c .open .links { justify-content: center; }
+    #d .board { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 3rem 1.5rem; gap: 3.5rem 1.5rem; }
+    #d .board .headline { grid-column: span 2; }
+    #d .board .headline p { font-size: 1.6rem; }
+    #d .dlg { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 2.5rem 1.5rem; gap: 1.5rem; }
+    #d .dlg .phone { width: 190px; }
+    #d .dlg .links { justify-content: center; }
+    .section-title .line { width: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
+  }
+</style>
+<script src="shots.js"></script>
+</head>
+<body>
+
+<nav class="review-bar" aria-label="Propositions">
+  <strong>Galerie d'Œuvres</strong>
+  <a href="#intro-a">A · La Vitrine</a>
+  <a href="#intro-b">B · Les Chapitres</a>
+  <a href="#intro-c">C · Les Bandes</a>
+  <a href="#intro-d">D · La Planche</a>
+  <a href="#intro-e">E · Le Musée 3D</a>
+  <a href="#intro-f">F · L'Orbite 3D</a>
+</nav>
+
+<!-- ============================ A ============================ -->
+<header class="proposal-intro" id="intro-a">
+  <span class="letter">Proposition A</span>
+  <h2>La Vitrine</h2>
+  <p>Les téléphones sont disposés en arc, comme des objets exposés dans une boutique. Celui du centre est au premier plan, les autres reculent en profondeur. On clique sur un téléphone, sur les boutons ou on utilise les flèches du clavier pour faire tourner la vitrine. Le halo derrière prend la couleur du projet.</p>
+</header>
+<section id="a">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="stage" tabindex="0" aria-label="Vitrine des projets, flèches gauche et droite pour naviguer"></div>
+    <div class="caption" aria-live="polite"></div>
+    <div class="controls">
+      <button class="round-btn" data-dir="-1" aria-label="Projet précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <span class="count"></span>
+      <button class="round-btn" data-dir="1" aria-label="Projet suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============================ B ============================ -->
+<header class="proposal-intro" id="intro-b">
+  <span class="letter">Proposition B</span>
+  <h2>Les Chapitres</h2>
+  <p>Chaque projet devient un chapitre qu'on lit en descendant la page. Le téléphone reste fixe à droite et son écran change au moment où l'on arrive sur un nouveau projet. Une fine ligne sarcelle à gauche montre l'avancée dans la galerie. C'est la plus immersive, mais aussi la plus longue à parcourir.</p>
+</header>
+<section id="b">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="grid">
+      <div class="chapters"><div class="rail"><div class="rail-fill"></div></div></div>
+      <div class="sticky"><div class="phone"><div class="screen"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============================ C ============================ -->
+<header class="proposal-intro" id="intro-c">
+  <span class="letter">Proposition C</span>
+  <h2>Les Bandes</h2>
+  <p>Tous les projets sont visibles d'un coup, sous forme de bandes verticales teintées en sarcelle avec leur nom écrit à la verticale. Survoler ou cliquer une bande la déploie : elle s'élargit et révèle le téléphone et la description. Sur mobile, les bandes deviennent horizontales et s'ouvrent vers le bas.</p>
+</header>
+<section id="c">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="strips"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============================ D ============================ -->
+<header class="proposal-intro" id="intro-d">
+  <span class="letter">Proposition D</span>
+  <h2>La Planche</h2>
+  <p>La galerie ressemble à la planche d'une designer : les téléphones sont épinglés sur un fond pointillé, légèrement penchés et décalés, avec leur nom écrit à la main en Caveat. Cliquer sur un téléphone ouvre une fiche détaillée par-dessus la page. C'est la plus personnelle et la plus « faite main ».</p>
+</header>
+<section id="d">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="board"></div>
+    <dialog aria-label="Détail du projet">
+      <div class="dlg">
+        <button class="round-btn close" aria-label="Fermer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="phone"><div class="screen"><img alt=""></div></div>
+        <div class="info"></div>
+      </div>
+    </dialog>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============================ E ============================ -->
+<header class="proposal-intro" id="intro-e">
+  <span class="letter">Proposition E · 3D</span>
+  <h2>Le Musée</h2>
+  <p>On entre dans une vraie galerie d'art en 3D : un long couloir blanc, un sol clair traversé d'une ligne sarcelle, des spots au plafond. Chaque application est encadrée et accrochée au mur avec un passe-partout, comme un tableau, et un petit cartel à côté porte son nom. On marche à la molette ou avec les flèches ↑ ↓, on regarde autour en glissant la souris, et un clic sur une œuvre fait avancer jusqu'à elle. Sa fiche s'affiche alors comme le cartel d'un musée. Au fond du couloir, le mur porte le titre « Galerie d'Œuvres. ».</p>
+</header>
+<section id="e">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="museum" tabindex="0" aria-label="Galerie 3D. Flèches haut et bas pour marcher, gauche et droite pour passer d'une œuvre à l'autre, Échap pour reprendre la marche.">
+      <canvas></canvas>
+      <p class="hint">Molette ou ↑ ↓ pour marcher, glisser pour regarder, cliquer une œuvre pour l'approcher</p>
+      <div class="cartel" aria-live="polite"></div>
+      <div class="hud">
+        <button class="round-btn" data-dir="-1" aria-label="Œuvre précédente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <div class="dots"></div>
+        <button class="round-btn" data-dir="1" aria-label="Œuvre suivante"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="enter">
+        <p class="script">Sept applications, accrochées comme des œuvres.</p>
+        <button class="pill-btn" type="button">Entrer dans la galerie</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ============================ F ============================ -->
+<header class="proposal-intro" id="intro-f">
+  <span class="letter">Proposition F · 3D</span>
+  <h2>L'Orbite</h2>
+  <p>Au centre flotte un vrai téléphone en 3D, en métal graphite qui reflète la lumière, et autour de lui les écrans des sept projets gravitent sur un anneau incliné, comme les anneaux d'une planète. On fait tourner l'anneau en le faisant glisser. Quand on choisit un projet, son écran quitte l'orbite et plonge dans le téléphone, qui fait un tour complet sur lui-même pour révéler la nouvelle application. Le halo de fond prend la couleur du projet.</p>
+</header>
+<section id="f">
+  <div class="wrap">
+    <h2 class="section-title"><span class="line"></span><span class="sans">Galerie</span><span class="script">d'Œuvres.</span></h2>
+    <div class="orbit">
+      <div class="scene" tabindex="0" aria-label="Orbite 3D des projets. Flèches gauche et droite pour changer de projet.">
+        <div class="glow"></div>
+        <canvas></canvas>
+        <p class="hint">Glisser pour faire tourner, cliquer un écran pour l'ouvrir</p>
+      </div>
+      <div class="caption">
+        <div class="body" aria-live="polite"></div>
+        <div class="controls">
+          <button class="round-btn" data-dir="-1" aria-label="Projet précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <span class="count"></span>
+          <button class="round-btn" data-dir="1" aria-label="Projet suivant"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="height:6rem"></div>
+
+<script>
+const ASSETS = '../public/assets/'
+const SRC = p => (window.SHOTS && window.SHOTS[p.image]) || ASSETS + p.image
+const projects = [
+  { name: 'QrPaye', type: 'FinTech App', description: 'Solution de paiement par QR code transparente & sans friction.', tags: ['Flutter', 'Mobile', 'UI/UX'], color: '#438B9D', image: 'qrpaye_real.png',
+    links: [{ type: 'android', url: 'https://play.google.com/store/apps/details?id=dev.sicoges.qr_manager&pcampaignid=web_share' }, { type: 'ios', url: 'https://apps.apple.com/bj/app/qr-paye/id6443739921?l=fr-FR' }] },
+  { name: 'SecureVPN', type: 'Web App', description: "Activateur et comparateur d'offres VPN pour un choix optimal.", tags: ['Web', 'VPN', 'UI'], color: '#4A5D4E', image: 'securevpn_real.png',
+    links: [{ type: 'web', url: 'https://prudence-vpn.vercel.app' }] },
+  { name: 'S2M Mobile', type: 'Enterprise App', description: 'Architecture scalable et expérience utilisateur optimisée.', tags: ['Flutter', 'Clean Arch'], color: '#6BAAB9', image: 's2m_real.png',
+    links: [{ type: 'ios', url: 'https://apps.apple.com/bj/app/s2m/id6745101167?l=fr-FR' }] },
+  { name: 'Upafrica', type: 'Social Platform', description: "Connecter et réunir au travers d'une esthétique moderne.", tags: ['UI/UX', 'Mobile'], color: '#6BAAB9', image: 'upafrica_real.png', links: [] },
+  { name: 'Permis Bénin', type: 'Mobile App', description: "Application mobile d'entraînement et de préparation à l'examen du permis de conduire au Bénin.", tags: ['Flutter', 'Quiz', 'Éducation'], color: '#1E3A8A', image: 'permisbenin_real.png', links: [] },
+  { name: 'CovoitElite', type: 'Mobile App', description: 'Application de mobilité et de livraison connectant les particuliers pour partager trajets et colis à moindre coût.', tags: ['Flutter', 'Covoiturage', 'Livraison'], color: '#5B21B6', image: 'covoitelite_real.png', links: [] },
+  { name: 'SOS Urgence Bénin', type: 'Mobile App', description: 'Appel des secours en un geste et localisation des pharmacies de garde, hôpitaux, police et pompiers les plus proches.', tags: ['Flutter', 'Urgence', 'Géolocalisation'], color: '#DC2626', image: 'sosurgence_real.png', links: [] },
+]
+const LABELS = { android: 'Google Play', ios: 'App Store', web: 'Voir le site' }
+const N = projects.length
+const tint = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})` }
+const linksHTML = p => `<div class="links">${p.links.length ? p.links.map(l => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${LABELS[l.type]}</a>`).join('') : '<span class="pending">En cours de développement</span>'}</div>`
+const infoHTML = p => `<p class="desc">${p.description}</p><p class="tags">${p.tags.join(', ')}</p>${linksHTML(p)}`
+const phoneHTML = p => `<div class="phone"><div class="screen"><img src="${SRC(p)}" alt="Écran de l'application ${p.name}" draggable="false"></div></div>`
+
+/* ---------------- A — La Vitrine ---------------- */
+;(() => {
+  const root = document.getElementById('a')
+  const stage = root.querySelector('.stage')
+  const caption = root.querySelector('.caption')
+  const count = root.querySelector('.count')
+  let active = 0
+  stage.innerHTML = projects.map((p, i) => phoneHTML(p).replace('class="phone"', `class="phone" data-i="${i}"`)).join('')
+  const phones = [...stage.querySelectorAll('.phone')]
+  const render = (first) => {
+    const step = window.innerWidth < 900 ? 120 : 210
+    phones.forEach((el, i) => {
+      let d = i - active
+      if (d > N / 2) d -= N
+      if (d < -N / 2) d += N
+      const a = Math.abs(d)
+      el.style.transform = `translate(-50%, -50%) translateX(${d * step}px) translateZ(${-a * 170}px) rotateY(${-d * 22}deg)`
+      el.style.opacity = a > 3 ? 0 : 1 - a * 0.22
+      el.style.filter = a ? `saturate(${1 - a * 0.25})` : 'none'
+      el.style.zIndex = 10 - a
+    })
+    const p = projects[active]
+    stage.style.setProperty('--glow', tint(p.color, .25))
+    count.textContent = `${active + 1} sur ${N}`
+    const fill = () => { caption.innerHTML = `<p class="type">${p.type}</p><h3>${p.name}</h3>${infoHTML(p)}`; caption.classList.remove('swap') }
+    if (first) fill(); else { caption.classList.add('swap'); setTimeout(fill, 250) }
+  }
+  const go = (n) => { active = (n + N) % N; render() }
+  phones.forEach(el => el.addEventListener('click', () => go(+el.dataset.i)))
+  root.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => go(active + +b.dataset.dir)))
+  stage.addEventListener('keydown', e => { if (e.key === 'ArrowRight') go(active + 1); if (e.key === 'ArrowLeft') go(active - 1) })
+  window.addEventListener('resize', () => render(true))
+  render(true)
+})()
+
+/* ---------------- B — Les Chapitres ---------------- */
+;(() => {
+  const root = document.getElementById('b')
+  const list = root.querySelector('.chapters')
+  const screen = root.querySelector('.screen')
+  const sticky = root.querySelector('.sticky')
+  const fillEl = root.querySelector('.rail-fill')
+  list.insertAdjacentHTML('beforeend', projects.map(p => `<article class="chapter"><p class="type">${p.type}</p><h3>${p.name}</h3><div class="body">${infoHTML(p)}</div></article>`).join(''))
+  screen.innerHTML = projects.map((p, i) => `<img src="${SRC(p)}" alt="Écran de l'application ${p.name}" class="${i ? 'below' : ''}">`).join('')
+  const imgs = [...screen.querySelectorAll('img')]
+  const chapters = [...list.querySelectorAll('.chapter')]
+  let active = -1
+  const set = (i) => {
+    if (i === active) return
+    active = i
+    chapters.forEach((c, k) => c.classList.toggle('on', k === i))
+    imgs.forEach((img, k) => { img.classList.toggle('below', k > i); img.classList.toggle('above', k < i) })
+    sticky.style.setProperty('--glow', tint(projects[i].color, .22))
+  }
+  const onScroll = () => {
+    const mid = window.innerHeight * 0.55
+    let best = 0
+    chapters.forEach((c, i) => { if (c.getBoundingClientRect().top < mid) best = i })
+    set(best)
+    const r = list.getBoundingClientRect()
+    const prog = Math.min(1, Math.max(0, (mid - r.top) / r.height))
+    fillEl.style.height = `${prog * 100}%`
+  }
+  window.addEventListener('scroll', onScroll, { passive: true })
+  onScroll()
+})()
+
+/* ---------------- C — Les Bandes ---------------- */
+;(() => {
+  const root = document.getElementById('c')
+  const wrap = root.querySelector('.strips')
+  wrap.innerHTML = projects.map((p, i) => `
+    <div class="strip${i === 0 ? ' on' : ''}" tabindex="0" role="button" aria-expanded="${i === 0}" aria-label="${p.name}">
+      <div class="shot" style="background-image:url('${SRC(p)}')"></div>
+      <span class="vname">${p.name}</span>
+      <div class="open">${phoneHTML(p)}<div><p class="type">${p.type}</p><h3>${p.name}</h3>${infoHTML(p)}</div></div>
+    </div>`).join('')
+  const strips = [...wrap.querySelectorAll('.strip')]
+  const open = (s) => strips.forEach(x => { const on = x === s; x.classList.toggle('on', on); x.setAttribute('aria-expanded', on) })
+  const fine = matchMedia('(hover: hover) and (min-width: 901px)')
+  strips.forEach(s => {
+    s.addEventListener('mouseenter', () => fine.matches && open(s))
+    s.addEventListener('click', () => open(s))
+    s.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(s) } })
+  })
+})()
+
+/* ---------------- D — La Planche ---------------- */
+;(() => {
+  const root = document.getElementById('d')
+  const board = root.querySelector('.board')
+  const dialog = root.querySelector('dialog')
+  const offsets = [['0px', '-2deg'], ['48px', '1.5deg'], ['-12px', '-1deg'], ['36px', '2deg'], ['20px', '1deg'], ['-20px', '-2deg'], ['40px', '1.5deg']]
+  const scribble = `<svg class="scribble" viewBox="0 0 70 50" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M64 6c-14 2-30 10-38 24"/><path d="M22 22l3 10 9-4"/></svg>`
+  board.innerHTML =
+    `<div class="headline"><p>Quelques applications que j'ai pensées, dessinées et construites.</p></div>` +
+    projects.map((p, i) => `
+      <div class="pin" style="--y:${offsets[i][0]};--r:${offsets[i][1]}">
+        ${i === 0 ? scribble : ''}
+        <button data-i="${i}" aria-label="Voir le détail de ${p.name}">${phoneHTML(p)}</button>
+        <div class="note"><p class="name">${p.name}</p><p class="type">${p.type}</p></div>
+      </div>`).join('')
+  const img = dialog.querySelector('img')
+  const info = dialog.querySelector('.info')
+  board.querySelectorAll('button[data-i]').forEach(b => b.addEventListener('click', () => {
+    const p = projects[+b.dataset.i]
+    img.src = SRC(p); img.alt = `Écran de l'application ${p.name}`
+    info.innerHTML = `<p class="type">${p.type}</p><h3>${p.name}</h3>${infoHTML(p)}`
+    dialog.showModal()
+  }))
+  dialog.querySelector('.close').addEventListener('click', () => dialog.close())
+  dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })
+})()
+</script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const shot = SRC
+const clamp = THREE.MathUtils.clamp
+const easeInOut = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+
+await Promise.all([
+  document.fonts.load('800 80px "Alan Sans"'),
+  document.fonts.load('600 80px "Alan Sans"'),
+  document.fonts.load('400 40px "Alan Sans"'),
+  document.fonts.load('600 80px Caveat'),
+])
+const loader = new THREE.TextureLoader()
+const textures = await Promise.all(projects.map(p => new Promise(res => loader.load(shot(p), t => {
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; res(t)
+}))))
+
+function makeRenderer(canvas, alpha) {
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha })
+  r.setPixelRatio(Math.min(devicePixelRatio, 2))
+  r.outputColorSpace = THREE.SRGBColorSpace
+  r.toneMapping = THREE.ACESFilmicToneMapping
+  return r
+}
+function textTexture(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  draw(c.getContext('2d'), w, h)
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8
+  return t
+}
+function roundedRectGeo(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r)
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h)
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r)
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y)
+  const g = new THREE.ShapeGeometry(s, 12)
+  const uv = g.attributes.uv, p = g.attributes.position
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + w / 2) / w, (p.getY(i) + h / 2) / h)
+  return g
+}
+// Render only while the scene is on screen.
+function loopWhenVisible(el, frame) {
+  let running = false
+  const clock = new THREE.Clock()
+  const tick = () => { if (!running) return; frame(Math.min(clock.getDelta(), 0.05), clock.elapsedTime); requestAnimationFrame(tick) }
+  new IntersectionObserver(([e]) => {
+    if (e.isIntersecting && !running) { running = true; clock.getDelta(); requestAnimationFrame(tick) }
+    else if (!e.isIntersecting) running = false
+  }, { threshold: 0.02 }).observe(el)
+}
+function ndc(e, el) {
+  const r = el.getBoundingClientRect()
+  return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
+}
+
+/* =================================================================
+   E — LE MUSÉE
+   ================================================================= */
+;(() => {
+  const root = document.getElementById('e')
+  const box = root.querySelector('.museum')
+  const canvas = box.querySelector('canvas')
+  const cartel = box.querySelector('.cartel')
+  const hint = box.querySelector('.hint')
+  const enterEl = box.querySelector('.enter')
+  const dotsEl = box.querySelector('.dots')
+
+  const renderer = makeRenderer(canvas, false)
+  renderer.toneMapping = THREE.NoToneMapping
+  const scene = new THREE.Scene()
+  const SURF = '#F6F8F8'
+  scene.background = new THREE.Color(SURF)
+  scene.fog = new THREE.Fog(SURF, 10, 34)
+  const camera = new THREE.PerspectiveCamera(55, 1, 0.05, 80)
+  camera.rotation.order = 'YXZ'
+
+  // --- Architecture -------------------------------------------------
+  const W = 8, H = 4.4, GAP = 5.6, START = 2.5
+  const zOf = i => -i * GAP - 3
+  const END = zOf(N - 1) - 5.5
+  const FRONT = START + 2.5
+  const LEN = FRONT - END, CZ = (FRONT + END) / 2
+
+  scene.add(new THREE.HemisphereLight('#ffffff', '#dfe8e7', 2.9))
+  const wallMat = new THREE.MeshStandardMaterial({ color: '#F4F7F7', roughness: .95 })
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), new THREE.MeshStandardMaterial({ color: '#E9EFEE', roughness: .5 }))
+  floor.rotation.x = -Math.PI / 2; floor.position.z = CZ; scene.add(floor)
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, LEN), wallMat)
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, H, CZ); scene.add(ceil)
+  for (const side of [-1, 1]) {
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(LEN, H), wallMat)
+    wall.rotation.y = -side * Math.PI / 2; wall.position.set(side * W / 2, H / 2, CZ); scene.add(wall)
+    const base = new THREE.Mesh(new THREE.BoxGeometry(.03, .14, LEN), new THREE.MeshStandardMaterial({ color: '#2C6575', roughness: .6 }))
+    base.position.set(side * (W / 2 - .015), .07, CZ); scene.add(base)
+  }
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat); back.position.set(0, H / 2, END); scene.add(back)
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), wallMat); front.rotation.y = Math.PI; front.position.set(0, H / 2, FRONT); scene.add(front)
+  const inlay = new THREE.Mesh(new THREE.PlaneGeometry(.05, LEN), new THREE.MeshBasicMaterial({ color: '#438B9D' }))
+  inlay.rotation.x = -Math.PI / 2; inlay.position.set(0, .003, CZ); scene.add(inlay)
+  const strip = new THREE.Mesh(new THREE.BoxGeometry(.5, .03, LEN - 1.5), new THREE.MeshBasicMaterial({ color: '#ffffff' }))
+  strip.position.set(0, H - .015, CZ); scene.add(strip)
+
+  // Title painted on the far wall
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 1.75), new THREE.MeshBasicMaterial({
+    transparent: true,
+    map: textTexture(2048, 640, (x, w, h) => {
+      x.textBaseline = 'alphabetic'
+      x.font = '600 230px "Alan Sans"'; x.fillStyle = '#54605C'
+      const a = 'Galerie'; const aw = x.measureText(a).width
+      x.font = '600 290px Caveat'; const b = "d'Œuvres."; const bw = x.measureText(b).width
+      const start = (w - aw - bw - 60) / 2
+      x.font = '600 230px "Alan Sans"'; x.fillText(a, start, 420)
+      x.font = '600 290px Caveat'; x.fillStyle = '#2C6575'; x.fillText(b, start + aw + 60, 430)
+    }),
+  }))
+  sign.position.set(0, 2.45, END + .02); scene.add(sign)
+
+  // Benches
+  const benchMat = new THREE.MeshStandardMaterial({ color: '#121715', roughness: .45 })
+  const legMat = new THREE.MeshStandardMaterial({ color: '#2C6575', roughness: .5, metalness: .3 })
+  for (const z of [zOf(1) - GAP / 2, zOf(4) - GAP / 2]) {
+    const seat = new THREE.Mesh(new RoundedBoxGeometry(1.8, .09, .55, 3, .03), benchMat); seat.position.set(0, .46, z); scene.add(seat)
+    for (const lx of [-.75, .75]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(.05, .42, .45), legMat); leg.position.set(lx, .21, z); scene.add(leg) }
+  }
+
+  // --- The works ------------------------------------------------------
+  const pickables = []
+  const frameMat = new THREE.MeshStandardMaterial({ color: '#121715', roughness: .4, metalness: .2 })
+  const mountMat = new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .9 })
+  projects.forEach((p, i) => {
+    const side = i % 2 ? 1 : -1
+    const tex = textures[i]
+    const h = 2.3, w = h * tex.image.width / tex.image.height
+    const g = new THREE.Group()
+    g.position.set(side * W / 2 - side * .05, 1.95, zOf(i))
+    g.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(w + .56, h + .56, .08), frameMat)
+    const mount = new THREE.Mesh(new THREE.PlaneGeometry(w + .44, h + .44), mountMat); mount.position.z = .041
+    const art = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: '#ffffff', emissiveIntensity: .12, roughness: .55 }))
+    art.position.z = .046
+    frame.userData.index = art.userData.index = i
+    pickables.push(frame, art)
+    g.add(frame, mount, art)
+
+    // Museum label beside the work
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(.66, .38), new THREE.MeshStandardMaterial({
+      roughness: .8,
+      map: textTexture(1040, 600, (x, cw, ch) => {
+        x.fillStyle = '#ffffff'; x.fillRect(0, 0, cw, ch)
+        x.fillStyle = '#121715'; x.font = '800 96px "Alan Sans"'
+        let size = 96; while (x.measureText(p.name).width > cw - 120 && size > 50) { size -= 4; x.font = `800 ${size}px "Alan Sans"` }
+        x.fillText(p.name, 60, 200)
+        x.fillStyle = '#438B9D'; x.font = '600 84px Caveat'; x.fillText(p.type, 60, 320)
+        x.fillStyle = '#7A8783'; x.font = '400 40px "Alan Sans"'; x.fillText(p.tags.join(', '), 60, 470)
+        x.fillStyle = '#438B9D'; x.fillRect(60, 520, 90, 6)
+      }),
+    }))
+    plaque.position.set(w / 2 + .28 + .45, -.6, .01)
+    g.add(plaque)
+    scene.add(g)
+
+    // Ceiling spot aimed at the work
+    const spot = new THREE.SpotLight('#fff6ea', 1.05, 0, .4, .75, 0)
+    spot.position.set(side * W / 2 - side * 1.7, H - .05, zOf(i))
+    spot.target.position.set(side * W / 2, 1.9, zOf(i))
+    scene.add(spot, spot.target)
+    const fixture = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, .2, 20), frameMat)
+    fixture.position.copy(spot.position).add(new THREE.Vector3(0, -.05, 0)); scene.add(fixture)
+  })
+
+  // --- Visitor ------------------------------------------------------
+  const tPos = new THREE.Vector3(0, 1.65, START)
+  const pos = new THREE.Vector3(0, 1.65, FRONT - .3)
+  let yaw = 0, tYaw = 0, dragYaw = 0, pitch = 0, tPitch = 0
+  let mode = 'walk', entered = false
+
+  dotsEl.innerHTML = projects.map((p, i) => `<button aria-label="Aller à ${p.name}" data-i="${i}"></button>`).join('')
+  const dots = [...dotsEl.children]
+  const setDots = i => dots.forEach((d, k) => d.classList.toggle('on', k === i))
+
+  function visit(i) {
+    i = (i + N) % N; mode = i
+    const side = i % 2 ? 1 : -1
+    tPos.set(side * W / 2 - side * 3.9, 1.85, zOf(i))
+    tYaw = side < 0 ? Math.PI / 2 : -Math.PI / 2
+    dragYaw = 0; tPitch = 0
+    const p = projects[i]
+    cartel.innerHTML = `<p class="type">${p.type}</p><h3>${p.name}</h3>${infoHTML(p)}`
+    cartel.classList.add('on'); setDots(i)
+  }
+  function walk(dz) {
+    if (mode !== 'walk') { mode = 'walk'; tPos.x = 0; tPos.y = 1.65; tYaw = 0; dragYaw = 0; cartel.classList.remove('on'); setDots(-1) }
+    tPos.z = clamp(tPos.z + dz, END + 3.5, START)
+  }
+  const step = dir => {
+    if (mode !== 'walk') return visit(mode + dir)
+    const z = pos.z
+    if (dir > 0) { const i = projects.findIndex((_, k) => zOf(k) < z - .5); visit(i < 0 ? 0 : i) }
+    else { let i = -1; projects.forEach((_, k) => { if (zOf(k) > z + .5) i = k }); visit(i < 0 ? N - 1 : i) }
+  }
+  const enter = () => { if (entered) return; entered = true; enterEl.classList.add('gone'); hint.classList.add('on'); setTimeout(() => hint.classList.remove('on'), 6000) }
+
+  enterEl.querySelector('button').addEventListener('click', () => { enter(); box.focus({ preventScroll: true }); visit(0) })
+  box.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => { enter(); step(+b.dataset.dir) }))
+  dots.forEach(d => d.addEventListener('click', () => { enter(); visit(+d.dataset.i) }))
+  box.addEventListener('keydown', e => {
+    const k = e.key
+    if (k === 'ArrowUp' || k === 'w') { e.preventDefault(); enter(); walk(-1.4) }
+    else if (k === 'ArrowDown' || k === 's') { e.preventDefault(); enter(); walk(1.4) }
+    else if (k === 'ArrowRight') { e.preventDefault(); enter(); step(1) }
+    else if (k === 'ArrowLeft') { e.preventDefault(); enter(); step(-1) }
+    else if (k === 'Escape') walk(0)
+  })
+  box.addEventListener('wheel', e => { if (!entered) return; e.preventDefault(); walk(e.deltaY * .012) }, { passive: false })
+
+  const ray = new THREE.Raycaster()
+  const pick = e => { ray.setFromCamera(ndc(e, canvas), camera); const hit = ray.intersectObjects(pickables)[0]; return hit ? hit.object.userData.index : null }
+  let down = null
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, yaw: dragYaw, pitch: tPitch, moved: false } })
+  canvas.addEventListener('pointermove', e => {
+    if (!down) { canvas.classList.toggle('over-art', pick(e) !== null); return }
+    const dx = e.clientX - down.x, dy = e.clientY - down.y
+    if (!down.moved && Math.abs(dx) + Math.abs(dy) > 6) { down.moved = true; canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId) }
+    if (down.moved) { enter(); dragYaw = clamp(down.yaw + dx * .004, -1.4, 1.4); tPitch = clamp(down.pitch + dy * .003, -.4, .4) }
+  })
+  const up = e => {
+    if (down && !down.moved) { const i = pick(e); if (i !== null) { enter(); visit(i) } }
+    down = null; canvas.classList.remove('dragging')
+  }
+  canvas.addEventListener('pointerup', up)
+  canvas.addEventListener('pointercancel', () => { down = null; canvas.classList.remove('dragging') })
+
+  new ResizeObserver(() => {
+    const w = box.clientWidth, h = box.clientHeight
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h; camera.fov = w < 700 ? 70 : 55; camera.updateProjectionMatrix()
+  }).observe(box)
+
+  loopWhenVisible(box, dt => {
+    const k = 1 - Math.exp(-dt * (reduce ? 12 : 2.4))
+    pos.lerp(tPos, k)
+    yaw += (tYaw + dragYaw - yaw) * k
+    pitch += (tPitch - pitch) * k
+    camera.position.copy(pos)
+    camera.rotation.set(pitch, yaw, 0)
+    renderer.render(scene, camera)
+  })
+})()
+
+/* =================================================================
+   F — L'ORBITE
+   ================================================================= */
+;(() => {
+  const root = document.getElementById('f')
+  const sceneEl = root.querySelector('.scene')
+  const canvas = sceneEl.querySelector('canvas')
+  const body = root.querySelector('.caption .body')
+  const count = root.querySelector('.count')
+
+  const renderer = makeRenderer(canvas, true)
+  renderer.setClearColor(0x000000, 0)
+  const scene = new THREE.Scene()
+  const pmrem = new THREE.PMREMGenerator(renderer)
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture
+  const camera = new THREE.PerspectiveCamera(32, 1, .1, 100)
+
+  const key = new THREE.DirectionalLight('#ffffff', 1.4); key.position.set(3, 5, 4); scene.add(key)
+  const rim = new THREE.PointLight('#6BAAB9', 40, 14); rim.position.set(-3.5, 2, -2.5); scene.add(rim)
+
+  // --- Phone -----------------------------------------------------------
+  const PW = 1.25, PH = 2.6, SW = 1.13, SH = 2.48, SA = SW / SH
+  const covers = textures.map(t => {
+    const c = t.clone(), a = t.image.width / t.image.height
+    if (a > SA) { c.repeat.set(SA / a, 1); c.offset.set((1 - SA / a) / 2, 0) }
+    else { c.repeat.set(1, a / SA); c.offset.set(0, 1 - a / SA) }
+    c.needsUpdate = true
+    return c
+  })
+  const phone = new THREE.Group(); scene.add(phone)
+  const metal = new THREE.MeshPhysicalMaterial({ color: '#1c2523', metalness: .65, roughness: .28, clearcoat: 1, clearcoatRoughness: .12 })
+  phone.add(new THREE.Mesh(new RoundedBoxGeometry(PW, PH, .13, 8, .17), metal))
+  const screenMat = new THREE.MeshBasicMaterial({ map: covers[0], toneMapped: false })
+  const screen = new THREE.Mesh(roundedRectGeo(SW, SH, .13), screenMat); screen.position.z = .0655; phone.add(screen)
+  const island = new THREE.Mesh(roundedRectGeo(.32, .085, .0425), new THREE.MeshBasicMaterial({ color: '#0a0d0c' }))
+  island.position.set(0, SH / 2 - .1, .067); phone.add(island)
+  const bump = new THREE.Mesh(new RoundedBoxGeometry(.46, .46, .05, 4, .09), metal); bump.position.set(-.31, .92, -.08); phone.add(bump)
+  const lensMat = new THREE.MeshPhysicalMaterial({ color: '#050707', metalness: .2, roughness: .05, clearcoat: 1 })
+  for (const [lx, ly] of [[-.42, 1.03], [-.2, .81]]) {
+    const lens = new THREE.Mesh(new THREE.CylinderGeometry(.075, .075, .03, 32), lensMat)
+    lens.rotation.x = Math.PI / 2; lens.position.set(lx, ly, -.115); phone.add(lens)
+  }
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.1), new THREE.MeshBasicMaterial({
+    transparent: true, depthWrite: false,
+    map: textTexture(256, 128, (x, w, h) => {
+      const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2)
+      g.addColorStop(0, 'rgba(18,23,21,.35)'); g.addColorStop(1, 'rgba(18,23,21,0)')
+      x.fillStyle = g; x.save(); x.scale(1, h / w); x.fillRect(0, 0, w, w); x.restore()
+    }),
+  }))
+  shadow.rotation.x = -Math.PI / 2; shadow.position.y = -1.85; scene.add(shadow)
+
+  // --- Ring of screens --------------------------------------------------
+  const ring = new THREE.Group(); ring.rotation.set(.3, 0, -.12); scene.add(ring)
+  let R = 3
+  const orbitLine = new THREE.LineLoop(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#438B9D', transparent: true, opacity: .4 }))
+  ring.add(orbitLine)
+  const setRadius = r => {
+    R = r
+    orbitLine.geometry.setFromPoints(new THREE.EllipseCurve(0, 0, R, R).getPoints(180).map(p => new THREE.Vector3(p.x, 0, p.y)))
+  }
+  const CH = 1.02, CW = CH * SA
+  const pickables = []
+  const cards = projects.map((p, i) => {
+    const g = new THREE.Group()
+    const halo = new THREE.Mesh(roundedRectGeo(CW + .12, CH + .12, .11), new THREE.MeshBasicMaterial({ color: '#438B9D', transparent: true }))
+    const rimM = new THREE.Mesh(roundedRectGeo(CW + .05, CH + .05, .085), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25, metalness: .1, transparent: true }))
+    const img = new THREE.Mesh(roundedRectGeo(CW, CH, .07), new THREE.MeshBasicMaterial({ map: covers[i], toneMapped: false, transparent: true }))
+    halo.position.z = -.003; img.position.z = .003
+    img.userData.index = rimM.userData.index = i
+    pickables.push(img, rimM)
+    g.add(halo, rimM, img)
+    g.userData = { halo, fade: 1 }
+    ring.add(g)
+    return g
+  })
+  const setOpacity = (g, o) => g.children.forEach(m => { m.material.opacity = o })
+
+  // --- State --------------------------------------------------------------
+  let active = 0, fly = null, spin = null, spinAngle = 0
+  let ringRot = 0, ringVel = 0
+  const tilt = { x: 0, y: 0, tx: 0, ty: 0 }
+  const tmp = new THREE.Vector3(), target = new THREE.Vector3()
+
+  const fillCaption = (first) => {
+    const p = projects[active]
+    sceneEl.style.setProperty('--glow', tint(p.color, .28))
+    count.textContent = `${active + 1} sur ${N}`
+    const fill = () => { body.innerHTML = `<p class="type">${p.type}</p><h3>${p.name}</h3>${infoHTML(p)}`; body.classList.remove('swap') }
+    if (first) fill(); else { body.classList.add('swap'); setTimeout(fill, 280) }
+  }
+  function select(i) {
+    i = (i + N) % N
+    if (i === active || fly || spin) return
+    active = i
+    fly = { i, t: 0, from: cards[i].getWorldPosition(new THREE.Vector3()) }
+    fillCaption()
+  }
+  root.querySelectorAll('[data-dir]').forEach(b => b.addEventListener('click', () => select(active + +b.dataset.dir)))
+  sceneEl.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); select(active + 1) }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); select(active - 1) }
+  })
+
+  const ray = new THREE.Raycaster()
+  const pick = e => {
+    ray.setFromCamera(ndc(e, canvas), camera)
+    const hit = ray.intersectObjects([...pickables, ...phone.children])[0]
+    if (!hit) return null
+    return hit.object.userData.index ?? 'phone'
+  }
+  let down = null
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, last: e.clientX, moved: false } })
+  canvas.addEventListener('pointermove', e => {
+    const r = canvas.getBoundingClientRect()
+    tilt.ty = ((e.clientX - r.left) / r.width - .5) * .5
+    tilt.tx = ((e.clientY - r.top) / r.height - .5) * .3
+    if (!down) { canvas.classList.toggle('over-card', pick(e) !== null); return }
+    if (!down.moved && Math.abs(e.clientX - down.x) > 6) { down.moved = true; canvas.classList.add('dragging'); canvas.setPointerCapture(e.pointerId) }
+    if (down.moved) { const d = (e.clientX - down.last) * .006; ringRot += d; ringVel = d; down.last = e.clientX }
+  })
+  canvas.addEventListener('pointerup', e => {
+    if (down && !down.moved) { const hit = pick(e); if (hit === 'phone') select(active + 1); else if (hit !== null) select(hit) }
+    down = null; canvas.classList.remove('dragging')
+  })
+  canvas.addEventListener('pointerleave', () => { tilt.tx = tilt.ty = 0 })
+  canvas.addEventListener('pointercancel', () => { down = null; canvas.classList.remove('dragging') })
+
+  new ResizeObserver(() => {
+    const w = sceneEl.clientWidth, h = sceneEl.clientHeight
+    renderer.setSize(w, h, false)
+    camera.aspect = w / h
+    const narrow = w < 640
+    camera.position.set(0, .5, narrow ? 13 : 10.6); camera.lookAt(0, -.05, 0)
+    camera.updateProjectionMatrix()
+    setRadius(narrow ? 2.2 : 2.6)
+  }).observe(sceneEl)
+
+  fillCaption(true)
+
+  loopWhenVisible(sceneEl, (dt, time) => {
+    // Ring drift + drag inertia
+    if (!down) { ringRot += ringVel; ringVel *= .93 }
+    if (!reduce) ringRot += dt * .11
+
+    // Fly-in of the chosen screen, then the phone turns once to reveal it
+    if (fly) {
+      fly.t += dt / (reduce ? .3 : .85)
+      const e = easeInOut(Math.min(fly.t, 1))
+      phone.getWorldPosition(target); target.z += .12
+      tmp.copy(fly.from).lerp(target, e)
+      const g = cards[fly.i]
+      g.position.copy(ring.worldToLocal(tmp.clone()))
+      g.lookAt(camera.position)
+      g.scale.setScalar(1 + e * (SH / CH - 1))
+      setOpacity(g, 1 - clamp((fly.t - .6) / .4, 0, 1))
+      if (fly.t >= .55 && !spin) spin = { t: 0, i: fly.i, swapped: false }
+      if (fly.t >= 1) { g.userData.fade = 0; fly = null }
+    }
+    if (spin) {
+      spin.t += dt / (reduce ? .3 : 1.05)
+      const e = easeInOut(Math.min(spin.t, 1))
+      spinAngle = reduce ? 0 : e * Math.PI * 2
+      if (!spin.swapped && e >= .5) { screenMat.map = covers[spin.i]; spin.swapped = true }
+      if (spin.t >= 1) { spin = null; spinAngle = 0 }
+    }
+
+    cards.forEach((g, i) => {
+      if (fly && fly.i === i) return
+      const th = i / N * Math.PI * 2 + ringRot
+      g.position.set(R * Math.cos(th), 0, R * Math.sin(th))
+      g.lookAt(camera.position)
+      const front = (Math.sin(th) + 1) / 2
+      g.scale.setScalar(.82 + front * .3)
+      g.userData.fade = Math.min(1, g.userData.fade + dt * 1.5)
+      setOpacity(g, (.3 + front * .7) * g.userData.fade)
+      g.userData.halo.visible = i === active
+    })
+
+    // Phone: float, follow the pointer, spin on change
+    tilt.x += (tilt.tx - tilt.x) * .06; tilt.y += (tilt.ty - tilt.y) * .06
+    const fl = reduce ? 0 : Math.sin(time * 1.1) * .07
+    phone.position.y = fl
+    phone.rotation.set(tilt.x, -.22 + tilt.y + spinAngle, 0)
+    shadow.scale.setScalar(1 - fl * .8)
+    shadow.material.opacity = 1 - fl * 2
+
+    renderer.render(scene, camera)
+  })
+})()
+</script>
+</body>
+</html>
