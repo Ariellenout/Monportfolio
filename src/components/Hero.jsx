@@ -86,6 +86,7 @@ export default function Hero() {
           </motion.span>
 
           <h1 className="font-sans font-extrabold text-[2.7rem] leading-[1.06] tracking-tight sm:text-6xl lg:text-[3.6rem]">
+            <span className="sr-only">Arielle Noutais – Portfolio de développeuse Web & Mobile : </span>
             <motion.span variants={item} className="block text-ink">
               Concevoir des
             </motion.span>
