@@ -1,8 +1,15 @@
-import React, { useRef, useState, useEffect } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import React, { useState } from 'react'
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useTransform,
+  useReducedMotion,
+} from 'framer-motion'
 
 const PlayIcon = (props) => (
-  <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
     <path d="M8 5.5v13l11-6.5-11-6.5Z" />
   </svg>
 )
@@ -97,208 +104,218 @@ export const projects = [
   }
 ]
 
-// Doubled so the strip can loop seamlessly — the auto-scroll wraps from the
-// end of the first copy straight into the identical start of the second.
-const loopProjects = [...projects, ...projects]
+const LINK_LABELS = { android: 'Google Play', ios: 'App Store', web: 'Voir le site' }
+const EASE = [0.16, 1, 0.3, 1]
 
-export default function Projects() {
-  const scrollerRef = useRef(null)
-  const [activeDemo, setActiveDemo] = useState(null)
-  const pausedRef = useRef(false)
-  const resumeTimerRef = useRef(null)
+// Hex colour + 0..1 alpha → rgba(), so each project's brand colour can tint
+// the stage without needing a second palette.
+const tint = (hex, alpha) => {
+  const n = parseInt(hex.slice(1), 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
 
-  const pause = () => {
-    pausedRef.current = true
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
+// The device: one physical phone whose screen changes. A new screen slides
+// up from beneath the previous one, the way content scrolls inside an app.
+function Phone({ project, className = '', tilt = true }) {
+  const reduce = useReducedMotion()
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const rotateY = useSpring(useTransform(px, [-0.5, 0.5], [-7, 7]), { stiffness: 120, damping: 18 })
+  const rotateX = useSpring(useTransform(py, [-0.5, 0.5], [6, -6]), { stiffness: 120, damping: 18 })
+  const canTilt = tilt && !reduce
+
+  const handleMove = (e) => {
+    if (!canTilt) return
+    const r = e.currentTarget.getBoundingClientRect()
+    px.set((e.clientX - r.left) / r.width - 0.5)
+    py.set((e.clientY - r.top) / r.height - 0.5)
   }
-  const scheduleResume = (delay = 2200) => {
-    if (resumeTimerRef.current) clearTimeout(resumeTimerRef.current)
-    resumeTimerRef.current = setTimeout(() => { pausedRef.current = false }, delay)
-  }
-
-  // Continuous auto-scroll — pauses the instant a visitor touches, drags,
-  // hovers, or uses the wheel, and quietly resumes a couple of seconds
-  // after they let go, so free scrolling always wins.
-  useEffect(() => {
-    let rafId
-    const step = () => {
-      const el = scrollerRef.current
-      if (el && !pausedRef.current) {
-        el.scrollLeft += 0.6
-        const half = el.scrollWidth / 2
-        if (el.scrollLeft >= half) el.scrollLeft -= half
-      }
-      rafId = requestAnimationFrame(step)
-    }
-    rafId = requestAnimationFrame(step)
-    return () => cancelAnimationFrame(rafId)
-  }, [])
-
-  const handleScroll = () => {
-    // Keep manual scrolling (drag/swipe/wheel) inside the same seamless
-    // loop the auto-scroll uses, in both directions.
-    const el = scrollerRef.current
-    if (!el) return
-    const half = el.scrollWidth / 2
-    if (el.scrollLeft >= half) el.scrollLeft -= half
-    else if (el.scrollLeft < 0) el.scrollLeft += half
-  }
-
-  const scrollByCard = (dir) => {
-    const el = scrollerRef.current
-    if (!el) return
-    pause()
-    el.scrollBy({ left: dir * el.clientWidth * 0.6, behavior: 'smooth' })
-    scheduleResume()
-  }
+  const handleLeave = () => { px.set(0); py.set(0) }
 
   return (
-    <section id="projects" className="relative bg-dark py-20 sm:py-28 overflow-hidden">
-
+    <div
+      className={`[perspective:1400px] ${className}`}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+    >
       <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        whileInView={{ opacity: 1, x: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10 w-full max-w-7xl mx-auto px-6 sm:px-12 mb-10 sm:mb-14 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6"
+        style={canTilt ? { rotateX, rotateY } : undefined}
+        className="relative mx-auto aspect-[9/19] rounded-[2.75rem] bg-ink p-[9px] shadow-[0_40px_80px_-30px_rgba(18,23,21,0.45),inset_0_0_0_1.5px_rgba(255,255,255,0.08)]"
       >
-        <h2 className="flex items-center gap-4 sm:gap-6">
-          <span className="w-8 sm:w-12 md:w-24 h-px bg-ink/20" />
-          <span className="text-3xl sm:text-5xl md:text-6xl font-sans font-semibold tracking-tight text-ink-muted">Galerie</span>
-          <span className="font-script text-4xl sm:text-6xl md:text-7xl text-accent-rust ml-1 sm:ml-2">d'Œuvres.</span>
-        </h2>
-
-        <div className="flex items-center gap-2 pl-[3.25rem] sm:pl-0">
-          <button
-            onClick={() => scrollByCard(-1)}
-            aria-label="Œuvre précédente"
-            className="w-11 h-11 rounded-full border border-ink/10 bg-dark-surface flex items-center justify-center hover:bg-accent-copper hover:border-accent-copper group transition-colors duration-300"
-          >
-            <span className="w-2.5 h-2.5 border-t-2 border-l-2 border-ink/50 group-hover:border-white -rotate-45 ml-0.5 transition-colors"></span>
-          </button>
-          <button
-            onClick={() => scrollByCard(1)}
-            aria-label="Œuvre suivante"
-            className="w-11 h-11 rounded-full border border-ink/10 bg-dark-surface flex items-center justify-center hover:bg-accent-copper hover:border-accent-copper group transition-colors duration-300"
-          >
-            <span className="w-2.5 h-2.5 border-t-2 border-r-2 border-ink/50 group-hover:border-white rotate-45 mr-0.5 transition-colors"></span>
-          </button>
+        <div className="relative h-full w-full overflow-hidden rounded-[2.2rem] bg-ink">
+          <AnimatePresence initial={false}>
+            <motion.img
+              key={project.name}
+              src={project.image}
+              alt={`Écran de l'application ${project.name}`}
+              draggable={false}
+              initial={reduce ? { opacity: 0 } : { y: '100%' }}
+              animate={reduce ? { opacity: 1 } : { y: '0%' }}
+              exit={reduce ? { opacity: 0 } : { y: '-18%', opacity: 0.4 }}
+              transition={{ duration: reduce ? 0.2 : 0.75, ease: EASE }}
+              className="absolute inset-0 h-full w-full object-cover object-top"
+            />
+          </AnimatePresence>
+          {/* Dynamic-island style notch keeps it reading as a phone */}
+          <div className="absolute left-1/2 top-2.5 z-10 h-[22px] w-[30%] -translate-x-1/2 rounded-full bg-ink" />
         </div>
       </motion.div>
+    </div>
+  )
+}
 
-      {/* Filmstrip — near full-bleed: breaks out of the max-w container via a
-          calc()-based negative margin (robust regardless of ancestor width),
-          but keeps a slight gutter on both edges instead of running truly
-          flush to the browser edge, visible at all times, mid-scroll included. */}
-      <motion.div
-        initial={{ opacity: 0, y: 40 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "-100px" }}
-        transition={{ duration: 1, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-        className="relative z-10"
-        style={{
-          '--gutter': 'clamp(1rem, 3vw, 3rem)',
-          width: 'calc(100vw - 2 * var(--gutter))',
-          marginLeft: 'calc(50% - 50vw + var(--gutter))',
-        }}
-      >
-        <div
-          ref={scrollerRef}
-          onScroll={handleScroll}
-          onMouseEnter={pause}
-          onMouseLeave={() => scheduleResume(600)}
-          onPointerDown={pause}
-          onPointerUp={() => scheduleResume()}
-          onTouchStart={pause}
-          onTouchEnd={() => scheduleResume()}
-          onWheel={() => { pause(); scheduleResume() }}
-          className="flex gap-5 sm:gap-6 overflow-x-auto scroll-smooth pb-4 px-6 sm:px-12 [&::-webkit-scrollbar]:hidden"
-          style={{ scrollbarWidth: 'none' }}
-        >
-          {loopProjects.map((project, index) => (
-            <article
-              key={`${project.name}-${index}`}
-              className="group relative shrink-0 w-[72vw] sm:w-[360px] lg:w-[400px] h-[380px] sm:h-[440px] lg:h-[480px] rounded-[28px] overflow-hidden bg-[#161616]"
+function ProjectDetails({ project, onDemo }) {
+  return (
+    <div className="max-w-sm">
+      <p className="text-base sm:text-[17px] leading-relaxed text-ink-muted">
+        {project.description}
+      </p>
+      <p className="mt-3 text-sm text-ink-subtle">{project.tags.join(', ')}</p>
+
+      <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        {project.links.length > 0 ? (
+          project.links.map((link) => (
+            <a
+              key={link.url}
+              href={link.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[15px] font-semibold text-ink underline decoration-accent-copper decoration-2 underline-offset-[6px] hover:text-accent-rust focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-copper rounded-sm"
             >
-              <div className="absolute inset-0 z-0">
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                  loading="lazy"
-                  draggable={false}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050505] via-[#050505]/35 to-transparent" />
-              </div>
+              {LINK_LABELS[link.type] ?? link.type}
+            </a>
+          ))
+        ) : (
+          <span className="text-[15px] text-ink-subtle">En cours de développement</span>
+        )}
 
-              <div
-                className="absolute inset-0 z-10 opacity-30 mix-blend-overlay pointer-events-none"
-                style={{ background: `radial-gradient(circle at 50% 0%, ${project.color}, transparent 80%)` }}
-              />
+        {project.video && (
+          <button
+            type="button"
+            onClick={() => onDemo(project)}
+            className="inline-flex items-center gap-2 text-[15px] font-semibold text-ink underline decoration-accent-copper decoration-2 underline-offset-[6px] hover:text-accent-rust"
+          >
+            <PlayIcon className="h-3 w-3" />
+            Voir la démo
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
 
-              <div className="absolute inset-0 z-20 p-6 sm:p-7 flex flex-col justify-end text-left items-start">
-                <p className="font-sans font-semibold text-accent-copperLight text-[9px] sm:text-[11px] tracking-[0.2em] uppercase mb-2">
-                  {project.type}
-                </p>
+export default function Projects() {
+  const [activeIndex, setActiveIndex] = useState(0)
+  const [activeDemo, setActiveDemo] = useState(null)
+  const active = projects[activeIndex]
 
-                <h3 className="text-xl sm:text-2xl lg:text-[1.7rem] font-sans font-semibold text-white mb-2">
-                  {project.name}
-                </h3>
+  return (
+    <section id="projects" className="relative overflow-hidden bg-dark py-20 sm:py-28">
+      {/* Whole stage takes on a faint wash of the selected project's colour */}
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        animate={{ backgroundColor: tint(active.color, 0.06) }}
+        transition={{ duration: 0.9, ease: EASE }}
+      />
 
-                <div className="w-8 h-[1px] bg-white/30 mb-3" />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 sm:px-12">
+        <motion.h2
+          initial={{ opacity: 0, x: -30 }}
+          whileInView={{ opacity: 1, x: 0 }}
+          viewport={{ once: true, margin: '-100px' }}
+          transition={{ duration: 1, ease: EASE }}
+          className="mb-12 flex items-center gap-4 sm:mb-16 sm:gap-6"
+        >
+          <span className="h-px w-8 bg-ink/20 sm:w-12 md:w-24" />
+          <span className="font-sans text-3xl font-semibold tracking-tight text-ink-muted sm:text-5xl md:text-6xl">Galerie</span>
+          <span className="ml-1 font-script text-4xl text-accent-rust sm:ml-2 sm:text-6xl md:text-7xl">d'Œuvres.</span>
+        </motion.h2>
 
-                <p className="text-[12px] sm:text-[13px] font-sans font-light text-white/85 leading-relaxed max-w-[92%] mb-5 line-clamp-3">
-                  {project.description}
-                </p>
-
-                <div className="flex flex-wrap gap-2 w-full">
-                  {project.links && project.links.length > 0 ? (
-                    project.links.map((link, i) => (
-                      <a
-                        key={i}
-                        href={link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={link.type}
-                        className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/10 border border-white/20 flex items-center justify-center hover:bg-accent-copper hover:border-accent-copper transition-colors backdrop-blur-md"
-                      >
-                        {link.type === 'android' && <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-white">Playstore</span>}
-                        {link.type === 'ios' && <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-white">AppStore</span>}
-                        {link.type === 'web' && <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-white">Site Web</span>}
-                      </a>
-                    ))
-                  ) : (
-                    <span className="px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full bg-white/10 border border-white/20 flex items-center justify-center">
-                      <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-white/80">En cours</span>
-                    </span>
-                  )}
-
+        <div className="grid items-center gap-x-16 lg:grid-cols-[minmax(0,1fr)_auto]">
+          {/* The index: every project name, set large. The active one gains weight. */}
+          <ul className="border-t border-ink/10">
+            {projects.map((project, i) => {
+              const isActive = i === activeIndex
+              return (
+                <li key={project.name} className="border-b border-ink/10">
                   <button
                     type="button"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      if (project.video) setActiveDemo(project)
-                    }}
-                    disabled={!project.video}
-                    title={project.video ? 'Voir la démo' : 'Démo bientôt disponible'}
-                    className={`px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full border flex items-center gap-1.5 justify-center transition-colors backdrop-blur-md ${
-                      project.video
-                        ? 'bg-accent-copper border-accent-copper hover:bg-accent-rust hover:border-accent-rust'
-                        : 'bg-white/10 border-white/20 opacity-50 cursor-not-allowed'
-                    }`}
+                    onClick={() => setActiveIndex(i)}
+                    onMouseEnter={() => setActiveIndex(i)}
+                    onFocus={() => setActiveIndex(i)}
+                    aria-expanded={isActive}
+                    aria-controls="project-stage"
+                    className="group flex w-full items-baseline justify-between gap-6 py-4 text-left sm:py-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-copper focus-visible:ring-offset-4 focus-visible:ring-offset-dark rounded-sm"
                   >
-                    <PlayIcon className="w-2.5 h-2.5 text-white shrink-0" />
-                    <span className="text-[10px] sm:text-[11px] font-semibold tracking-wide text-white">Démo</span>
+                    <span
+                      className={`font-sans text-[clamp(1.9rem,5.5vw,3.6rem)] leading-[1.02] tracking-[-0.03em] transition-[font-weight,color] duration-500 ease-out ${
+                        isActive ? 'font-extrabold text-ink' : 'font-light text-ink/45 group-hover:text-ink/70'
+                      }`}
+                    >
+                      {project.name}
+                    </span>
+                    <span
+                      className={`shrink-0 text-sm transition-colors duration-500 ${
+                        isActive ? 'text-accent-rust' : 'text-ink-subtle/70'
+                      }`}
+                    >
+                      {project.type}
+                    </span>
                   </button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      </motion.div>
 
-      {/* Démo lightbox — opens on the Démo button once a project has a
-          video wired up (see the `video` field on each project above). */}
+                  {/* Small screens: the phone opens right under its name */}
+                  <AnimatePresence initial={false}>
+                    {isActive && (
+                      <motion.div
+                        key="inline"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.5, ease: EASE }}
+                        className="overflow-hidden lg:hidden"
+                      >
+                        <div className="flex flex-col items-center gap-8 pb-10 pt-4 sm:flex-row sm:items-center sm:gap-10">
+                          <Phone project={project} tilt={false} className="w-[min(62vw,240px)] shrink-0" />
+                          <ProjectDetails project={project} onDemo={setActiveDemo} />
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Large screens: one stage, the phone + what the project is */}
+          <div id="project-stage" aria-live="polite" className="hidden lg:flex lg:w-[340px] xl:w-[360px] flex-col items-center">
+            <div className="relative w-full">
+              <motion.div
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 h-[80%] w-[120%] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl"
+                animate={{ backgroundColor: tint(active.color, 0.22) }}
+                transition={{ duration: 0.9, ease: EASE }}
+              />
+              <Phone project={active} className="relative w-[270px] xl:w-[290px] mx-auto" />
+            </div>
+
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={active.name}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: EASE }}
+                className="mt-10 w-full"
+              >
+                <ProjectDetails project={active} onDemo={setActiveDemo} />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+      </div>
+
+      {/* Démo lightbox — opens once a project has a video wired up. */}
       <AnimatePresence>
         {activeDemo && (
           <motion.div
@@ -307,27 +324,21 @@ export default function Projects() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.25 }}
             onClick={() => setActiveDemo(null)}
-            className="fixed inset-0 z-[999] bg-ink/90 backdrop-blur-sm flex items-center justify-center p-6"
+            className="fixed inset-0 z-[999] flex items-center justify-center bg-ink/90 p-6 backdrop-blur-sm"
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
-              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.3, ease: EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-3xl aspect-video bg-black rounded-2xl overflow-hidden shadow-glass-lg"
+              className="relative aspect-video w-full max-w-3xl overflow-hidden rounded-2xl bg-black shadow-glass-lg"
             >
-              <video
-                src={activeDemo.video}
-                poster={activeDemo.image}
-                controls
-                autoPlay
-                className="w-full h-full object-contain"
-              />
+              <video src={activeDemo.video} poster={activeDemo.image} controls autoPlay className="h-full w-full object-contain" />
               <button
                 onClick={() => setActiveDemo(null)}
                 aria-label="Fermer la démo"
-                className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white hover:bg-white/20 backdrop-blur-md transition-colors"
+                className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white backdrop-blur-md transition-colors hover:bg-white/20"
               >
                 <span className="text-lg leading-none">×</span>
               </button>
